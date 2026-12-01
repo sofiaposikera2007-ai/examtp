@@ -50,7 +50,3 @@ resource "aws_lightsail_container_service_deployment_version" "app" {
     }
   }
 }
-
-output "url" {
-  value = aws_lightsail_container_service.app.url
-}
