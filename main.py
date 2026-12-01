@@ -3,6 +3,10 @@ from vacation import vacation_days, InvalidDataError
 
 app = FastAPI(title="Vacation calculator")
 
+@app.get("/")
+def home():
+    return {"message": "Vacation calculator is running"}
+
 @app.get("/vacation")
 def get_vacation(worked_days: int):
     try:
