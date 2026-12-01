@@ -7,10 +7,9 @@ terraform {
     }
   }
   backend "s3" {
-    bucket         = "lab7-8posikera"
-    key            = "terraform.tfstate"
+    bucket         = "vacation-tfstate-sofiia27"
+    key            = "vacation/terraform.tfstate"
     region         = "eu-north-1"
-    dynamodb_table = "lab7-8-tf-lockid"
   }
 }
 
