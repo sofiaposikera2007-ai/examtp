@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from app.vacation import vacation_days, InvalidDataError
+from vacation import vacation_days, InvalidDataError
 
 app = FastAPI(title="Vacation calculator")
 

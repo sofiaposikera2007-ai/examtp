@@ -1,33 +1,51 @@
 terraform {
+  required_version = ">=0.13.0"
   required_providers {
-    docker = {
-      source  = "kreuzwerker/docker"
-      version = "~> 3.0"
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
     }
   }
 }
 
-variable "dockerhub_user" {
-  type = string
+# Configure the AWS provider
+provider "aws" {
+  region     = "eu-north-1"
 }
 
-provider "docker" {
-  host = "npipe:////.//pipe//docker_engine"   # Windows; на Linux/Mac цей рядок прибрати
+variable "image" {
+  type = string   
 }
 
-resource "docker_image" "vacation" {
-  name = "${var.dockerhub_user}/vacation:latest"
-}
-
-resource "docker_container" "vacation" {
+resource "aws_lightsail_container_service" "app" {
   name  = "vacation"
-  image = docker_image.vacation.image_id
-  ports {
-    internal = 8000
-    external = 8000
+  power = "nano"
+  scale = 1
+}
+
+resource "aws_lightsail_container_service_deployment_version" "app" {
+  service_name = aws_lightsail_container_service.app.name
+
+  container {
+    container_name = "vacation"
+    image          = var.image
+    ports = { "8000" = "HTTP" }
+  }
+
+  public_endpoint {
+    container_name = "vacation"
+    container_port = 8000
+    health_check {
+      healthy_threshold   = 2
+      unhealthy_threshold = 2
+      timeout_seconds     = 2
+      interval_seconds    = 5
+      path                = "/"
+      success_codes       = "200-499"
+    }
   }
 }
 
 output "url" {
-  value = "http://localhost:8000/docs"
+  value = aws_lightsail_container_service.app.url
 }
